@@ -19,7 +19,7 @@ OBJS = $(SRCS:.c=.o)
 .PHONY : clean fclean re all bonus
 
 $(NAME): $(OBJS)
-	$(CC) $(CFLAGS) $^ -o $@
+	$(CC) $(CFLAGS) -fsanitize=thread -g $^ -o $@
 
 clean:
 	rm -f $(OBJS)

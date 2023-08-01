@@ -19,6 +19,19 @@
 # include <stdlib.h>
 # include <sys/time.h>
 
+# define eat_tv_mutex 0
+# define full_eat_mutex 1
+# define end_mutex 2
+# define printf_mutex 3
+# define start_philo_mutex 4
+# define gettimeofday_mutex 5
+// eat_tv
+// full_eat
+// end
+// printf
+// start_philo
+// gettimeofday
+
 typedef struct s_philo_set{
 	long long		number_of_philosophers;
 	long long		time_to_die;
@@ -37,8 +50,3 @@ typedef struct s_philo_set{
 long long	ft_atoi(char *str);
 
 #endif
-
-// eat_tv
-// full_eat
-// end
-// printf
