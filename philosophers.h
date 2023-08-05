@@ -10,8 +10,8 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef PHILOSOPHERE_H
-# define PHILOSOPHERE_H
+#ifndef PHILOSOPHERS_H
+# define PHILOSOPHERS_H
 # include <pthread.h>
 # include <stdio.h>
 # include <unistd.h>
@@ -19,21 +19,15 @@
 # include <stdlib.h>
 # include <sys/time.h>
 
-# define eat_tv_mutex 0
-# define full_eat_mutex 1
-# define end_mutex 2
-# define printf_mutex 3
-# define start_philo_mutex 4
-# define gettimeofday_mutex 5
-// eat_tv
-// full_eat
-// end
-// printf
-// start_philo
-// gettimeofday
+# define EAT_MUTEX 0
+# define FULL_MUTEX 1
+# define END_MUTEX 2
+# define PRINTF_MUTEX 3
+# define START_PHILO_MUTEX 4
+# define TV_MUTEX 5
 
 typedef struct s_philo_set{
-	long long		number_of_philosophers;
+	long long		num;
 	long long		time_to_die;
 	long long		time_to_eat;
 	long long		time_to_sleep;
@@ -42,11 +36,25 @@ typedef struct s_philo_set{
 	struct timeval	*eat_tv;
 	struct timeval	start_tv;
 	long long		id;
-	pthread_mutex_t *mutex;
+	pthread_mutex_t	*mutex;
 	int				*full_eat_check;
 	int				*end;
 }	t_philo_set;
 
 long long	ft_atoi(char *str);
-
+long long	ms_calc(t_philo_set *philo_set, int flag);
+void		*start_routine(void *arg);
+void		*monitor_routine(void *arg);
+void		set_eat_time(t_philo_set *philo_set, int flag);
+void		check_start_philo(t_philo_set *philo_set);
+int			check_philosopher_full_eat(t_philo_set *philo_set, \
+long long eat_num);
+int			check_all_philosophers_full_eat(t_philo_set *philo_set);
+int			only_one_philo_eating(t_philo_set *philo_set, \
+long long left, long long right);
+int			check_simulation_end(t_philo_set *philo_set, \
+long long left, long long right);
+int			print_eating(t_philo_set *philo_set);
+int			philo_malloc(t_philo_set **philo_set, pthread_t **philosophers);
+int			philo_init(int argc, char **argv, t_philo_set *philo_set);
 #endif

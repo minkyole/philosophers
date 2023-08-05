@@ -1,0 +1,65 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   philosophers_setting.c                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: minkyole <minkyole@student.42seoul.>       +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2023/08/05 15:37:51 by minkyole          #+#    #+#             */
+/*   Updated: 2023/08/05 15:37:55 by minkyole         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "philosophers.h"
+
+int	philo_malloc(t_philo_set **philo_set, pthread_t **philosophers)
+{
+	*philo_set = malloc(sizeof(t_philo_set));
+	if (*philo_set == NULL)
+		return (1);
+	(*philo_set)->mutex = malloc(sizeof(pthread_mutex_t) * \
+	((*philo_set)->num + 6));
+	if ((*philo_set)->mutex == NULL)
+		return (1);
+	(*philo_set)->full_eat_check = malloc(sizeof(int) * (*philo_set)->num);
+	if ((*philo_set)->full_eat_check == NULL)
+		return (1);
+	(*philo_set)->eat_tv = malloc(sizeof(struct timeval) * (*philo_set)->num);
+	if ((*philo_set)->eat_tv == NULL)
+		return (1);
+	(*philo_set)->end = malloc(sizeof(int));
+	if ((*philo_set)->end == NULL)
+		return (1);
+	*philosophers = malloc(sizeof(pthread_t) * (*philo_set)->num);
+	if (*philosophers == NULL)
+		return (1);
+	return (0);
+}
+
+int	philo_init(int argc, char **argv, t_philo_set *philo_set)
+{
+	int	i;
+
+	i = -1;
+	if (argc < 5 || argc > 6)
+	{
+		write(2, "input error\n", 12);
+		return (1);
+	}
+	philo_set->num = ft_atoi(argv[1]);
+	philo_set->time_to_die = ft_atoi(argv[2]);
+	philo_set->time_to_eat = ft_atoi(argv[3]);
+	philo_set->time_to_sleep = ft_atoi(argv[4]);
+	if (argc == 6)
+		philo_set->full_eat_philo = ft_atoi(argv[5]);
+	else
+		philo_set->full_eat_philo = -1;
+	*philo_set->end = 0;
+	while (++i < philo_set->num + 6)
+	{
+		if (pthread_mutex_init(&philo_set->mutex[i], NULL) != 0)
+			return (1);
+		philo_set->full_eat_check[i] = 0;
+	}
+	return (0);
+}
