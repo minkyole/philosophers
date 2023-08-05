@@ -52,13 +52,9 @@ int	setting_thread(t_philo_set *philo_set, pthread_t *philosophers)
 	int			i;
 	pthread_t	monitor;
 
-	printf("end2 : %d\n", *philo_set->end);
 	gettimeofday(&philo_set->start_tv, NULL);
-	printf("end3 : %d\n", *philo_set->end);
 	set_eat_time(philo_set, -1);
-	printf("end4 : %d\n", *philo_set->end);
 	monitor_thread_start(philo_set, &monitor);
-	printf("end5 : %d\n", *philo_set->end);
 	philosophers_thread_start(philo_set, philosophers);
 	pthread_join(monitor, NULL);
 	i = -1;
@@ -75,11 +71,14 @@ int	main(int argc, char **argv)
 	t_philo_set	*philo_set;
 	pthread_t	*philosophers;
 
-	if (philo_malloc(&philo_set, &philosophers))
+	philo_set = malloc(sizeof(t_philo_set));
+	if (philo_set == NULL)
 		return (1);
 	if (philo_init(argc, argv, philo_set))
 		return (1);
-	printf("end : %d\n", *philo_set->end);
+	philosophers = malloc(sizeof(pthread_t) * (philo_set)->num);
+	if (philosophers == NULL)
+		return (1);
 	if (setting_thread(philo_set, philosophers) != 0)
 		return (1);
 	return (0);

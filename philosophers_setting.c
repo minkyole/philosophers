@@ -12,26 +12,20 @@
 
 #include "philosophers.h"
 
-int	philo_malloc(t_philo_set **philo_set, pthread_t **philosophers)
+int	philo_malloc(t_philo_set *philo_set)
 {
-	*philo_set = malloc(sizeof(t_philo_set));
-	if (*philo_set == NULL)
+	(philo_set->mutex = malloc(sizeof(pthread_mutex_t) * \
+	(philo_set->num + 6)));
+	if (philo_set->mutex == NULL)
 		return (1);
-	(*philo_set)->mutex = malloc(sizeof(pthread_mutex_t) * \
-	((*philo_set)->num + 6));
-	if ((*philo_set)->mutex == NULL)
+	philo_set->full_eat_check = malloc(sizeof(int) * philo_set->num);
+	if (philo_set->full_eat_check == NULL)
 		return (1);
-	(*philo_set)->full_eat_check = malloc(sizeof(int) * (*philo_set)->num);
-	if ((*philo_set)->full_eat_check == NULL)
+	philo_set->eat_tv = malloc(sizeof(struct timeval) * philo_set->num);
+	if (philo_set->eat_tv == NULL)
 		return (1);
-	(*philo_set)->eat_tv = malloc(sizeof(struct timeval) * (*philo_set)->num);
-	if ((*philo_set)->eat_tv == NULL)
-		return (1);
-	(*philo_set)->end = malloc(sizeof(int));
-	if ((*philo_set)->end == NULL)
-		return (1);
-	*philosophers = malloc(sizeof(pthread_t) * (*philo_set)->num);
-	if (*philosophers == NULL)
+	philo_set->end = malloc(sizeof(int));
+	if (philo_set->end == NULL)
 		return (1);
 	return (0);
 }
@@ -54,6 +48,7 @@ int	philo_init(int argc, char **argv, t_philo_set *philo_set)
 		philo_set->full_eat_philo = ft_atoi(argv[5]);
 	else
 		philo_set->full_eat_philo = -1;
+	philo_malloc(philo_set);
 	*philo_set->end = 0;
 	while (++i < philo_set->num + 6)
 	{

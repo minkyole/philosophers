@@ -44,7 +44,7 @@ int	is_eating(t_philo_set *philo_set, long long eat_num)
 	else
 		pthread_mutex_lock(&philo_set->mutex[right]);
 	if (philo_set->num == 1)
-		only_one_philo_eating(philo_set, eat_num, left, right);
+		only_one_philo_eating(philo_set, left, right);
 	if (philo_set->id % 2 == 1)
 		pthread_mutex_lock(&philo_set->mutex[right]);
 	else
@@ -85,12 +85,9 @@ void	*start_routine(void *arg)
 
 	philo_set = arg;
 	eat_num = 0;
-	printf("ww\n");
 	check_start_philo(philo_set);
-	printf("zz\n");
 	if (is_thinking(philo_set) == 1)
 		return (NULL);
-	printf("xx\n");
 	if (philo_set->id % 2 == 0)
 		usleep(philo_set->time_to_eat * 900);
 	while (1)

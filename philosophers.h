@@ -55,6 +55,6 @@ long long left, long long right);
 int			check_simulation_end(t_philo_set *philo_set, \
 long long left, long long right);
 int			print_eating(t_philo_set *philo_set);
-int			philo_malloc(t_philo_set **philo_set, pthread_t **philosophers);
+int			philo_malloc(t_philo_set *philo_set);
 int			philo_init(int argc, char **argv, t_philo_set *philo_set);
 #endif
