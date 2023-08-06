@@ -60,4 +60,5 @@ int			philo_malloc(t_philo_set *philo_set);
 int			philo_init(int argc, char **argv, t_philo_set *philo_set);
 void		philo_usleep(t_philo_set *philo_set, long long usleep_time, \
 struct timeval start_time);
+long long	ms_calc2(struct timeval start_time, struct timeval current_time);
 #endif
