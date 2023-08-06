@@ -89,7 +89,7 @@ void	*monitor_routine(void *arg)
 			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 			break ;
 		}
-		usleep(500);
+		usleep(100);
 		if (check_all_philosophers_full_eat(philo_set) == 1)
 		{
 			pthread_mutex_lock(&philo_set->mutex[philo_set->num + END_MUTEX]);
@@ -97,7 +97,7 @@ void	*monitor_routine(void *arg)
 			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 			break ;
 		}
-		usleep(500);
+		usleep(100);
 	}
 	return (0);
 }

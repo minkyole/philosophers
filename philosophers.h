@@ -58,4 +58,6 @@ int			print_eating(t_philo_set *philo_set, long long left, \
 long long right);
 int			philo_malloc(t_philo_set *philo_set);
 int			philo_init(int argc, char **argv, t_philo_set *philo_set);
+void		philo_usleep(t_philo_set *philo_set, long long usleep_time, \
+struct timeval start_time);
 #endif

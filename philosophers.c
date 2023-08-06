@@ -28,6 +28,7 @@ int	is_thinking(t_philo_set *philo_set)
 	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 	printf("%lld %lld is thinking\n", ms_calc(philo_set, -1), philo_set->id);
 	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
+	usleep(100);
 	return (0);
 }
 
@@ -50,10 +51,11 @@ int	is_eating(t_philo_set *philo_set, long long eat_num)
 		pthread_mutex_lock(&philo_set->mutex[right]);
 	else
 		pthread_mutex_lock(&philo_set->mutex[left]);
+	set_eat_time(philo_set, philo_set->id);
 	check_philosopher_full_eat(philo_set, eat_num);
 	if (print_eating(philo_set, left, right))
 		return (1);
-	usleep(philo_set->time_to_eat * 1000);
+	philo_usleep(philo_set, philo_set->time_to_eat, philo_set->current_tv);
 	pthread_mutex_unlock(&philo_set->mutex[right]);
 	pthread_mutex_unlock(&philo_set->mutex[left]);
 	return (0);
@@ -75,7 +77,7 @@ int	is_sleeping(t_philo_set *philo_set)
 	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 	printf("%lld %lld is sleeping\n", ms_calc(philo_set, -1), philo_set->id);
 	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
-	usleep(philo_set->time_to_sleep * 1000);
+	philo_usleep(philo_set, philo_set->time_to_sleep, philo_set->current_tv);
 	return (0);
 }
 
@@ -100,7 +102,6 @@ void	*start_routine(void *arg)
 			break ;
 		if (is_thinking(philo_set) == 1)
 			break ;
-		usleep(500);
 	}
 	return (NULL);
 }

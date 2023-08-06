@@ -35,6 +35,7 @@ int	philosophers_thread_start(t_philo_set *philo_set, pthread_t *philosophers)
 		if (pthread_create(&philosophers[i], NULL, start_routine, philo_cpy))
 			return (1);
 	}
+	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + START_PHILO_MUTEX]);
 	return (0);
 }
 
@@ -43,7 +44,6 @@ int	monitor_thread_start(t_philo_set *philo_set, pthread_t *monitor)
 	pthread_mutex_lock(&philo_set->mutex[philo_set->num + START_PHILO_MUTEX]);
 	if (pthread_create(monitor, NULL, monitor_routine, philo_set) != 0)
 		return (1);
-	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + START_PHILO_MUTEX]);
 	return (0);
 }
 
