@@ -65,9 +65,7 @@ int	check_philosophers(t_philo_set *philo_set)
 			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
 			pthread_mutex_lock(&philo_set->mutex[philo_set->num + \
 			PRINTF_MUTEX]);
-			printf("%lld %lld died eat time %lld time_to die %lld\n", \
-			ms_calc(philo_set, -1), i + 1, ms_calc(philo_set, i), \
-			philo_set->time_to_die);
+			printf("%lld %lld died\n", ms_calc(philo_set, -1), i + 1);
 			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + \
 			PRINTF_MUTEX]);
 			return (1);
@@ -91,7 +89,7 @@ void	*monitor_routine(void *arg)
 			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 			break ;
 		}
-		usleep(1000);
+		usleep(500);
 		if (check_all_philosophers_full_eat(philo_set) == 1)
 		{
 			pthread_mutex_lock(&philo_set->mutex[philo_set->num + END_MUTEX]);
@@ -99,7 +97,7 @@ void	*monitor_routine(void *arg)
 			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 			break ;
 		}
-		usleep(1000);
+		usleep(500);
 	}
 	return (0);
 }

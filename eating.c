@@ -48,12 +48,15 @@ long long left, long long right)
 	return (0);
 }
 
-int	print_eating(t_philo_set *philo_set)
+int	print_eating(t_philo_set *philo_set, long long left, long long right)
 {
-	pthread_mutex_lock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
-	gettimeofday(&philo_set->current_tv, NULL);
-	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
 	pthread_mutex_lock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
+	set_eat_time(philo_set, philo_set->id);
+	if (check_simulation_end(philo_set, left, right) == 1)
+	{
+		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
+		return (1);
+	}
 	printf("%lld %lld is eating\n", ms_calc(philo_set, -1), philo_set->id);
 	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
 	return (0);
