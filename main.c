@@ -29,19 +29,28 @@ int	philosophers_thread_start(t_philo_set *philo_set, pthread_t *philosophers)
 		gettimeofday(&philo_set->current_tv, NULL);
 		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
 		pthread_mutex_lock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
+		pthread_mutex_lock(&philo_set->mutex[philo_set->num + END_MUTEX]);
+		if (*philo_set->end == 1)
+		{
+			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);	
+			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
+			return (i);
+		}
+		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 		printf("%lld %lld has taken a fork\n", \
 		ms_calc(philo_set, -1), philo_cpy->id);
 		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
 		if (pthread_create(&philosophers[i], NULL, start_routine, philo_cpy))
-			return (1);
+			return (-1);
 	}
-	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + START_PHILO_MUTEX]);
-	return (0);
+	*philo_set->start = 1;
+	// pthread_mutex_unlock(&philo_set->mutex[philo_set->num + START_PHILO_MUTEX]);
+	return (i);
 }
 
 int	monitor_thread_start(t_philo_set *philo_set, pthread_t *monitor)
 {
-	pthread_mutex_lock(&philo_set->mutex[philo_set->num + START_PHILO_MUTEX]);
+	// pthread_mutex_lock(&philo_set->mutex[philo_set->num + START_PHILO_MUTEX]);
 	if (pthread_create(monitor, NULL, monitor_routine, philo_set) != 0)
 		return (1);
 	return (0);
@@ -50,15 +59,16 @@ int	monitor_thread_start(t_philo_set *philo_set, pthread_t *monitor)
 int	setting_thread(t_philo_set *philo_set, pthread_t *philosophers)
 {
 	int			i;
+	int			thread_create;
 	pthread_t	monitor;
 
 	gettimeofday(&philo_set->start_tv, NULL);
 	set_eat_time(philo_set, -1);
 	monitor_thread_start(philo_set, &monitor);
-	philosophers_thread_start(philo_set, philosophers);
+	thread_create = philosophers_thread_start(philo_set, philosophers);
 	pthread_join(monitor, NULL);
 	i = -1;
-	while (++i < philo_set->num)
+	while (++i < thread_create)
 		pthread_join(philosophers[i], NULL);
 	i = -1;
 	while (++i < philo_set->num + 6)

@@ -79,7 +79,6 @@ void	*monitor_routine(void *arg)
 	t_philo_set	*philo_set;
 
 	philo_set = arg;
-	check_start_philo(philo_set);
 	while (1)
 	{
 		if (check_philosophers(philo_set) == 1)

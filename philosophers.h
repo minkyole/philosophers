@@ -39,6 +39,7 @@ typedef struct s_philo_set{
 	pthread_mutex_t	*mutex;
 	int				*full_eat_check;
 	int				*end;
+	int				*start;
 }	t_philo_set;
 
 long long	ft_atoi(char *str);
@@ -46,7 +47,7 @@ long long	ms_calc(t_philo_set *philo_set, int flag);
 void		*start_routine(void *arg);
 void		*monitor_routine(void *arg);
 void		set_eat_time(t_philo_set *philo_set, int flag);
-void		check_start_philo(t_philo_set *philo_set);
+int			check_start_philo(t_philo_set *philo_set);
 int			check_philosopher_full_eat(t_philo_set *philo_set, \
 long long eat_num);
 int			check_all_philosophers_full_eat(t_philo_set *philo_set);

@@ -65,12 +65,24 @@ long long	ms_calc(t_philo_set *philo_set, int flag)
 	return ((current_time - start_time) / 1000);
 }
 
-void	check_start_philo(t_philo_set *philo_set)
+int	check_start_philo(t_philo_set *philo_set)
 {
-	pthread_mutex_lock(&philo_set->mutex[philo_set->num + \
-	START_PHILO_MUTEX]);
-	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + \
-	START_PHILO_MUTEX]);
+	while (*philo_set->start == 0)
+	{
+		pthread_mutex_lock(&philo_set->mutex[philo_set->num + END_MUTEX]);
+		if (*philo_set->end == 1)
+		{
+			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
+			return (1);
+		}
+		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
+		usleep(100);
+	}
+	return (0);
+	// pthread_mutex_lock(&philo_set->mutex[philo_set->num + \
+	// START_PHILO_MUTEX]);
+	// pthread_mutex_unlock(&philo_set->mutex[philo_set->num + \
+	// START_PHILO_MUTEX]);
 }
 
 void	set_eat_time(t_philo_set *philo_set, int flag)

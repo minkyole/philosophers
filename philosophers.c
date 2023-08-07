@@ -88,7 +88,8 @@ void	*start_routine(void *arg)
 
 	philo_set = arg;
 	eat_num = 0;
-	check_start_philo(philo_set);
+	if (check_start_philo(philo_set) == 1)
+		return (NULL);
 	if (is_thinking(philo_set) == 1)
 		return (NULL);
 	if (philo_set->id % 2 == 0)
