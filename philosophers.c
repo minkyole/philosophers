@@ -104,5 +104,6 @@ void	*start_routine(void *arg)
 		if (is_thinking(philo_set) == 1)
 			break ;
 	}
+	free (arg);
 	return (NULL);
 }

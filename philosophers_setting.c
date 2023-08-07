@@ -15,7 +15,7 @@
 int	philo_malloc(t_philo_set *philo_set)
 {
 	(philo_set->mutex = malloc(sizeof(pthread_mutex_t) * \
-	(philo_set->num + 6)));
+	(philo_set->num + 5)));
 	if (philo_set->mutex == NULL)
 		return (1);
 	philo_set->full_eat_check = malloc(sizeof(int) * philo_set->num);
@@ -33,7 +33,7 @@ int	philo_malloc(t_philo_set *philo_set)
 	return (0);
 }
 
-int philo_atoi(char **argv, t_philo_set *philo_set)
+int	philo_atoi(char **argv, t_philo_set *philo_set, int argc)
 {
 	philo_set->num = ft_atoi(argv[1]);
 	philo_set->time_to_die = ft_atoi(argv[2]);
@@ -42,11 +42,21 @@ int philo_atoi(char **argv, t_philo_set *philo_set)
 	if (philo_set->num < 1 || philo_set->time_to_die < 0 || \
 	philo_set->time_to_eat < 0 || philo_set->time_to_sleep < 0 || \
 	philo_set->num > 2147483647 || philo_set->time_to_die > 2147483647 || \
-	philo_set->time_to_eat > 2147483647 || philo_set->time_to_sleep > 2147483647)
+	philo_set->time_to_eat > 2147483647 || philo_set->time_to_sleep > \
+	2147483647)
 	{
 		write(2, "input error\n", 12);
 		return (1);
 	}
+	if (argc == 6)
+	{
+		philo_set->full_eat_philo = ft_atoi(argv[5]);
+		if (philo_set->full_eat_philo < 0 || philo_set->full_eat_philo > \
+		2147483647)
+			return (1);
+	}
+	else
+		philo_set->full_eat_philo = -1;
 	return (0);
 }
 
@@ -60,16 +70,13 @@ int	philo_init(int argc, char **argv, t_philo_set *philo_set)
 		write(2, "input error\n", 12);
 		return (1);
 	}
-	if (philo_atoi(argv, philo_set) == 1)
+	if (philo_atoi(argv, philo_set, argc) == 1)
 		return (1);
-	if (argc == 6)
-		philo_set->full_eat_philo = ft_atoi(argv[5]);
-	else
-		philo_set->full_eat_philo = -1;
-	philo_malloc(philo_set);
+	if (philo_malloc(philo_set) == 1)
+		return (1);
 	*philo_set->end = 0;
 	*philo_set->start = 0;
-	while (++i < philo_set->num + 6)
+	while (++i < philo_set->num + 5)
 	{
 		if (pthread_mutex_init(&philo_set->mutex[i], NULL) != 0)
 			return (1);

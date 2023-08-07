@@ -79,10 +79,6 @@ int	check_start_philo(t_philo_set *philo_set)
 		usleep(100);
 	}
 	return (0);
-	// pthread_mutex_lock(&philo_set->mutex[philo_set->num + \
-	// START_PHILO_MUTEX]);
-	// pthread_mutex_unlock(&philo_set->mutex[philo_set->num + \
-	// START_PHILO_MUTEX]);
 }
 
 void	set_eat_time(t_philo_set *philo_set, int flag)
