@@ -47,8 +47,8 @@ void		*start_routine(void *arg);
 void		*monitor_routine(void *arg);
 void		set_eat_time(t_philo_set *philo_set, int flag);
 int			check_start_philo(t_philo_set *philo_set);
-int			check_philosopher_full_eat(t_philo_set *philo_set, \
-long long eat_num);
+int			eat(t_philo_set *philo_set, long long eat_num, \
+long long left, long long right);
 int			check_all_philosophers_full_eat(t_philo_set *philo_set);
 int			only_one_philo_eating(t_philo_set *philo_set, \
 long long left, long long right);
@@ -61,6 +61,7 @@ int			philo_init(int argc, char **argv, t_philo_set *philo_set);
 void		philo_usleep(t_philo_set *philo_set, long long usleep_time, \
 struct timeval start_time);
 long long	ms_calc2(struct timeval start_time, struct timeval current_time);
+int			print_fork(t_philo_set *philo_set);
 int			free_philo_set(t_philo_set *philo_set, int flag);
 void		free_all(t_philo_set **philo_set, pthread_t **philosophers, \
 int flag);

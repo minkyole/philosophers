@@ -13,7 +13,7 @@
 CC = cc
 CFLAGS = -Wall -Wextra -Werror
 NAME = philo
-SRCS = main.c philosophers_util.c philosophers.c monitor.c philosophers_setting.c philo_thread_util.c
+SRCS = main.c philosophers_util.c philosophers.c monitor.c philosophers_setting.c philo_thread_util.c philo_thread_util2.c
 OBJS = $(SRCS:.c=.o)
 
 .PHONY : clean fclean re all bonus

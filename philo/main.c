@@ -12,27 +12,6 @@
 
 #include "philosophers.h"
 
-int	thread_set_print(t_philo_set *philo_set, t_philo_set *philo_cpy, int i)
-{
-	pthread_mutex_lock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
-	if (gettimeofday(&philo_set->current_tv, NULL) == -1)
-		return (i);
-	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
-	pthread_mutex_lock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
-	pthread_mutex_lock(&philo_set->mutex[philo_set->num + END_MUTEX]);
-	if (*philo_set->end == 1)
-	{
-		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
-		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
-		return (i);
-	}
-	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
-	printf("%lld %lld has taken a fork\n", \
-	ms_calc(philo_set, -1), philo_cpy->id);
-	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
-	return (0);
-}
-
 int	philosophers_thread_start(t_philo_set *philo_set, pthread_t *philosophers)
 {
 	int			i;
@@ -46,8 +25,13 @@ int	philosophers_thread_start(t_philo_set *philo_set, pthread_t *philosophers)
 			return (i);
 		memcpy(philo_cpy, philo_set, sizeof(t_philo_set));
 		philo_cpy->id = i + 1;
-		if (thread_set_print(philo_set, philo_cpy, i))
+		pthread_mutex_lock(&philo_set->mutex[philo_set->num + END_MUTEX]);
+		if (*philo_set->end)
+		{
+			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 			return (i);
+		}
+		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 		if (pthread_create(&philosophers[i], NULL, start_routine, philo_cpy))
 			return (i);
 	}

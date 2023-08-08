@@ -12,15 +12,23 @@
 
 #include "philosophers.h"
 
-int	check_philosopher_full_eat(t_philo_set *philo_set, long long eat_num)
+int	eat(t_philo_set *philo_set, long long eat_num, \
+long long left, long long right)
 {
-	if (philo_set->full_eat_philo == -1)
-		return (0);
-	pthread_mutex_lock(&philo_set->mutex[philo_set->num + FULL_MUTEX]);
-	if (philo_set->full_eat_check[philo_set->id - 1] == 0 && \
-	philo_set->full_eat_philo <= eat_num)
-		philo_set->full_eat_check[philo_set->id - 1] = 1;
-	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + FULL_MUTEX]);
+	if (print_fork(philo_set))
+		return (1);
+	set_eat_time(philo_set, philo_set->id);
+	if (philo_set->full_eat_philo != -1)
+	{
+		pthread_mutex_lock(&philo_set->mutex[philo_set->num + FULL_MUTEX]);
+		if (philo_set->full_eat_check[philo_set->id - 1] == 0 && \
+		philo_set->full_eat_philo <= eat_num)
+			philo_set->full_eat_check[philo_set->id - 1] = 1;
+		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + FULL_MUTEX]);
+	}
+	if (print_eating(philo_set, left, right))
+		return (1);
+	philo_usleep(philo_set, philo_set->time_to_eat, philo_set->current_tv);
 	return (0);
 }
 
@@ -53,11 +61,11 @@ int	check_philosophers(t_philo_set *philo_set)
 	long long	i;
 
 	i = -1;
-	pthread_mutex_lock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
-	gettimeofday(&philo_set->current_tv, NULL);
-	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
 	while (++i < philo_set->num)
 	{
+		pthread_mutex_lock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
+		gettimeofday(&philo_set->current_tv, NULL);
+		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
 		if (ms_calc(philo_set, i) >= philo_set->time_to_die)
 		{
 			pthread_mutex_lock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
