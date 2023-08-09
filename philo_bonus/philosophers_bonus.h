@@ -10,20 +10,17 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef PHILOSOPHERS_H
-# define PHILOSOPHERS_H
+#ifndef PHILOSOPHERS_BONUS_H
+# define PHILOSOPHERS_BONUS_H
 # include <pthread.h>
 # include <stdio.h>
 # include <unistd.h>
 # include <string.h>
 # include <stdlib.h>
 # include <sys/time.h>
-
-# define EAT_MUTEX 0
-# define FULL_MUTEX 1
-# define END_MUTEX 2
-# define PRINTF_MUTEX 3
-# define TV_MUTEX 4
+# include <semaphore.h>
+# include <fcntl.h>
+# include <signal.h>
 
 typedef struct s_philo_set{
 	long long		num;
@@ -32,33 +29,31 @@ typedef struct s_philo_set{
 	long long		time_to_sleep;
 	long long		full_eat_philo;
 	struct timeval	current_tv;
-	struct timeval	*eat_tv;
+	struct timeval	eat_tv;
 	struct timeval	start_tv;
 	long long		id;
-	pthread_mutex_t	*mutex;
-	int				*full_eat_check;
-	int				*end;
-	int				*start;
+	sem_t			*semapore_fork;
+	sem_t			*semapore_print;
+	sem_t			*semapore_start;
+	sem_t			*semapore_tv;
+	sem_t			*semapore_full;
+	pid_t			*pid;
 }	t_philo_set;
 
-long long	ft_atoi(char *str);
-long long	ms_calc(t_philo_set *philo_set, int flag);
-void		*start_routine(void *arg);
-void		*monitor_routine(void *arg);
-void		set_eat_time(t_philo_set *philo_set, int flag);
-int			check_start_philo(t_philo_set *philo_set);
-int			check_philosopher_full_eat(t_philo_set *philo_set, \
-long long eat_num);
-int			check_all_philosophers_full_eat(t_philo_set *philo_set);
-int			only_one_philo_eating(t_philo_set *philo_set, \
-long long left, long long right);
-int			check_simulation_end(t_philo_set *philo_set, \
-long long left, long long right);
-int			print_eating(t_philo_set *philo_set, long long left, \
-long long right);
-int			philo_malloc(t_philo_set *philo_set);
-int			philo_init(int argc, char **argv, t_philo_set *philo_set);
-void		philo_usleep(t_philo_set *philo_set, long long usleep_time, \
+int	philosophers_fork_start(t_philo_set *philo_set);
+int	setting_process(t_philo_set *philo_set);
+int	eat(t_philo_set *philo_set, long long eat_num);
+void	only_one_philo_eating(t_philo_set *philo_set);
+void	philo_usleep(t_philo_set *philo_set, long long usleep_time, \
 struct timeval start_time);
 long long	ms_calc2(struct timeval start_time, struct timeval current_time);
+int			print_fork(t_philo_set *philo_set);
+int	philo_atoi(char **argv, t_philo_set *philo_set, int argc);
+int	philo_init(int argc, char **argv, t_philo_set *philo_set);
+long long	ft_atoi(char *str);
+long long	ms_calc(t_philo_set *philo_set, int flag);
+void	free_all(t_philo_set **philo_set, int argc);
+void	*start_routine(t_philo_set *philo_set);
+void    monitor_routine(t_philo_set *philo_set);
+
 #endif

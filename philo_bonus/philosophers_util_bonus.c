@@ -1,16 +1,16 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   philosophers_util.c                                :+:      :+:    :+:   */
+/*   philosophers_util_bonus.c                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: minkyole <minkyole@student.42seoul.>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2023/07/29 21:21:08 by minkyole          #+#    #+#             */
-/*   Updated: 2023/07/29 21:21:10 by minkyole         ###   ########.fr       */
+/*   Created: 2023/08/09 21:17:14 by minkyole          #+#    #+#             */
+/*   Updated: 2023/08/09 21:17:19 by minkyole         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "philosophers.h"
+#include "philosophers_bonus.h"
 
 long long	ft_atoi(char *str)
 {
@@ -46,7 +46,6 @@ long long	ms_calc(t_philo_set *philo_set, int flag)
 	long long	start_time;
 	long long	current_time;
 
-	pthread_mutex_lock(&philo_set->mutex[philo_set->num + EAT_MUTEX]);
 	if (flag == -1)
 	{
 		start_time = philo_set->start_tv.tv_sec * 1000000 + \
@@ -56,48 +55,29 @@ long long	ms_calc(t_philo_set *philo_set, int flag)
 	}
 	else
 	{
-		start_time = philo_set->eat_tv[flag].tv_sec * 1000000 + \
-		philo_set->eat_tv[flag].tv_usec;
+		start_time = philo_set->eat_tv.tv_sec * 1000000 + \
+		philo_set->eat_tv.tv_usec;
 		current_time = philo_set->current_tv.tv_sec * 1000000 + \
 		philo_set->current_tv.tv_usec;
 	}
-	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + EAT_MUTEX]);
 	return ((current_time - start_time) / 1000);
 }
 
-int	check_start_philo(t_philo_set *philo_set)
+void	free_all(t_philo_set **philo_set, int argc)
 {
-	while (*philo_set->start == 0)
+	sem_close((*philo_set)->semapore_fork);
+	sem_close((*philo_set)->semapore_tv);
+	sem_close((*philo_set)->semapore_print);
+	sem_close((*philo_set)->semapore_start);
+	sem_unlink("philo_bonus_fork");
+	sem_unlink("philo_bonus_print");
+	sem_unlink("philo_bonus_start");
+	sem_unlink("philo_bonus_tv");
+	if (argc == 6)
 	{
-		pthread_mutex_lock(&philo_set->mutex[philo_set->num + END_MUTEX]);
-		if (*philo_set->end == 1)
-		{
-			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
-			return (1);
-		}
-		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + END_MUTEX]);
-		usleep(100);
+		sem_close((*philo_set)->semapore_full);
+		sem_unlink("philo_bonus_full");
 	}
-	return (0);
-}
-
-void	set_eat_time(t_philo_set *philo_set, int flag)
-{
-	int	i;
-
-	i = -1;
-	if (flag == -1)
-	{
-		while (++i < philo_set->num)
-			philo_set->eat_tv[i] = philo_set->start_tv;
-	}
-	else
-	{
-		pthread_mutex_lock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
-		gettimeofday(&philo_set->current_tv, NULL);
-		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + TV_MUTEX]);
-		pthread_mutex_lock(&philo_set->mutex[philo_set->num + EAT_MUTEX]);
-		philo_set->eat_tv[flag - 1] = philo_set->current_tv;
-		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + EAT_MUTEX]);
-	}
+	free((*philo_set)->pid);
+	free(*philo_set);
 }

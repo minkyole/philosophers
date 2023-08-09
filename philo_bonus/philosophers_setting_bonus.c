@@ -1,37 +1,16 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   philosophers_setting.c                             :+:      :+:    :+:   */
+/*   philosophers_setting_bonus.c                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: minkyole <minkyole@student.42seoul.>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2023/08/05 15:37:51 by minkyole          #+#    #+#             */
-/*   Updated: 2023/08/05 15:37:55 by minkyole         ###   ########.fr       */
+/*   Created: 2023/08/09 21:17:09 by minkyole          #+#    #+#             */
+/*   Updated: 2023/08/09 21:17:11 by minkyole         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "philosophers.h"
-
-int	philo_malloc(t_philo_set *philo_set)
-{
-	(philo_set->mutex = malloc(sizeof(pthread_mutex_t) * \
-	(philo_set->num + 5)));
-	if (philo_set->mutex == NULL)
-		return (1);
-	philo_set->full_eat_check = malloc(sizeof(int) * philo_set->num);
-	if (philo_set->full_eat_check == NULL)
-		return (1);
-	philo_set->eat_tv = malloc(sizeof(struct timeval) * philo_set->num);
-	if (philo_set->eat_tv == NULL)
-		return (1);
-	philo_set->end = malloc(sizeof(int));
-	if (philo_set->end == NULL)
-		return (1);
-	philo_set->start = malloc(sizeof(int));
-	if (philo_set->start == NULL)
-		return (1);
-	return (0);
-}
+#include "philosophers_bonus.h"
 
 int	philo_atoi(char **argv, t_philo_set *philo_set, int argc)
 {
@@ -72,15 +51,18 @@ int	philo_init(int argc, char **argv, t_philo_set *philo_set)
 	}
 	if (philo_atoi(argv, philo_set, argc) == 1)
 		return (1);
-	if (philo_malloc(philo_set) == 1)
+	philo_set->pid = malloc(sizeof(pid_t) * philo_set->num);
+	if (philo_set->pid == NULL)
 		return (1);
-	*philo_set->end = 0;
-	*philo_set->start = 0;
-	while (++i < philo_set->num + 5)
+	if (argc == 6)
 	{
-		if (pthread_mutex_init(&philo_set->mutex[i], NULL) != 0)
+		sem_unlink("philo_bonus_full");
+		philo_set->semapore_full = sem_open("philo_bonus_full", O_CREAT, 777, philo_set->num);
+		if (philo_set->semapore_full == SEM_FAILED)
+		{
+			free (philo_set->pid);
 			return (1);
-		philo_set->full_eat_check[i] = 0;
+		}
 	}
 	return (0);
 }
