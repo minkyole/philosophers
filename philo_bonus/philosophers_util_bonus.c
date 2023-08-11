@@ -63,21 +63,39 @@ long long	ms_calc(t_philo_set *philo_set, int flag)
 	return ((current_time - start_time) / 1000);
 }
 
-void	free_all(t_philo_set **philo_set, int argc)
+void	free_all2(t_philo_set **philo_set, int flag)
 {
+	if (flag == 2)
+		return ;
 	sem_close((*philo_set)->semapore_fork);
-	sem_close((*philo_set)->semapore_tv);
-	sem_close((*philo_set)->semapore_print);
-	sem_close((*philo_set)->semapore_start);
 	sem_unlink("philo_bonus_fork");
+	if (flag == 3)
+		return ;
+	sem_close((*philo_set)->semapore_print);
 	sem_unlink("philo_bonus_print");
+	if (flag == 4)
+		return ;
+	sem_close((*philo_set)->semapore_start);
 	sem_unlink("philo_bonus_start");
+	if (flag == 5)
+		return ;
+	sem_close((*philo_set)->semapore_tv);
 	sem_unlink("philo_bonus_tv");
+}
+
+void	free_all(t_philo_set **philo_set, int argc, int flag)
+{
 	if (argc == 6)
 	{
 		sem_close((*philo_set)->semapore_full);
 		sem_unlink("philo_bonus_full");
 	}
-	free((*philo_set)->pid);
-	free(*philo_set);
+	if (flag == 1)
+		free(*philo_set);
+	else
+	{
+		free((*philo_set)->pid);
+		free(*philo_set);
+		free_all2(philo_set, flag);
+	}
 }

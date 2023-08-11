@@ -32,29 +32,6 @@ int	is_thinking(t_philo_set *philo_set)
 	return (0);
 }
 
-int	fork_take(t_philo_set *philo_set, long long left, long long right)
-{
-	if (philo_set->id % 2 == 1)
-		pthread_mutex_lock(&philo_set->mutex[left]);
-	else
-		pthread_mutex_lock(&philo_set->mutex[right]);
-	if (print_fork(philo_set))
-	{
-		if (philo_set->id % 2 == 1)
-			pthread_mutex_unlock(&philo_set->mutex[left]);
-		else
-			pthread_mutex_unlock(&philo_set->mutex[right]);
-		return (1);
-	}
-	if (philo_set->num == 1)
-		only_one_philo_eating(philo_set, left, right);
-	if (philo_set->id % 2 == 1)
-		pthread_mutex_lock(&philo_set->mutex[right]);
-	else
-		pthread_mutex_lock(&philo_set->mutex[left]);
-	return (0);
-}
-
 int	is_eating(t_philo_set *philo_set, long long eat_num)
 {
 	long long	left;
@@ -68,12 +45,12 @@ int	is_eating(t_philo_set *philo_set, long long eat_num)
 		return (1);
 	if (eat(philo_set, eat_num, left, right))
 	{
-		pthread_mutex_unlock(&philo_set->mutex[right]);
-		pthread_mutex_unlock(&philo_set->mutex[left]);
+		fork_unpick(philo_set, right);
+		fork_unpick(philo_set, left);
 		return (1);
 	}
-	pthread_mutex_unlock(&philo_set->mutex[right]);
-	pthread_mutex_unlock(&philo_set->mutex[left]);
+	fork_unpick(philo_set, right);
+	fork_unpick(philo_set, left);
 	return (0);
 }
 

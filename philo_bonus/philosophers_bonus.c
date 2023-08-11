@@ -32,7 +32,8 @@ int	is_thinking(t_philo_set *philo_set)
 int	fork_take(t_philo_set *philo_set)
 {
 	sem_wait(philo_set->semapore_fork);
-	print_fork(philo_set);
+	if (print_fork(philo_set) == 1)
+		return (1);
 	if (philo_set->num == 1)
 	{
 		only_one_philo_eating(philo_set);
@@ -44,7 +45,6 @@ int	fork_take(t_philo_set *philo_set)
 
 int	is_eating(t_philo_set *philo_set, long long eat_num)
 {
-	if (philo_set->id == philo_set->num)
 	if (fork_take(philo_set))
 		return (1);
 	if (eat(philo_set, eat_num))
@@ -81,7 +81,6 @@ void	*start_routine(t_philo_set *philo_set)
 
 	eat_num = 0;
 	sem_wait(philo_set->semapore_full);
-	printf("sem_full wait fork\n");
 	sem_wait(philo_set->semapore_start);
 	sem_post(philo_set->semapore_start);
 	if (is_thinking(philo_set) == 1)
@@ -92,12 +91,22 @@ void	*start_routine(t_philo_set *philo_set)
 	{
 		++eat_num;
 		if (is_eating(philo_set, eat_num) == 1)
+		{
+			printf("eat\n");
 			break ;
+		}
 		if (is_sleeping(philo_set) == 1)
+		{
+			printf("sleep\n");
 			break ;
+		}
 		if (is_thinking(philo_set) == 1)
+		{
+			printf("think\n");
 			break ;
+		}
 	}
+	printf("test\n");
 	free (philo_set);
 	return (NULL);
 }

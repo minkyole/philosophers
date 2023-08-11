@@ -12,15 +12,25 @@
 
 #include "philosophers_bonus.h"
 
-int	philosophers_fork_start(t_philo_set *philo_set)
+int	fork_error_exit(t_philo_set *philo_set, int i)
 {
-	int	i;
+	int	j;
 
-	i = -1;
+	j = -1;
+	while (++j < i)
+		kill(philo_set->pid[i], SIGKILL);
+	printf("fork_error\n");
+	return (1);
+}
+
+int	philosophers_fork_start(t_philo_set *philo_set, int i)
+{
 	while (++i < philo_set->num)
 	{
 		philo_set->id = i + 1;
 		philo_set->pid[i] = fork ();
+		if (philo_set->pid[i] == -1)
+			return (fork_error_exit(philo_set, i));
 		if (philo_set->pid[i] == 0)
 		{
 			start_routine(philo_set);
@@ -30,20 +40,15 @@ int	philosophers_fork_start(t_philo_set *philo_set)
 	if (philo_set->full_eat_philo != -1)
 	{
 		philo_set->pid[i] = fork ();
+		if (philo_set->pid[i] == -1)
+			return (fork_error_exit(philo_set, i));
 		if (philo_set->pid[i] == 0)
 		{
 			monitor_routine(philo_set);
 			exit (0);
 		}
 	}
-	sem_post(philo_set->semapore_start);
-	i = -1;
-	waitpid(-1, 0, 0);
-	while (++i < philo_set->num)
-		kill(philo_set->pid[i], SIGKILL);
-	while (waitpid(-1, 0, 0) != -1)
-		;
-	return (i);
+	return (0);
 }
 
 int	setting_process(t_philo_set *philo_set)
@@ -52,42 +57,53 @@ int	setting_process(t_philo_set *philo_set)
 	sem_unlink("philo_bonus_print");
 	sem_unlink("philo_bonus_start");
 	sem_unlink("philo_bonus_tv");
-	philo_set->semapore_fork = sem_open("philo_bonus_fork", O_CREAT, 777, philo_set->num);
+	philo_set->semapore_fork = sem_open("philo_bonus_fork", \
+	O_CREAT, 777, philo_set->num);
 	if (philo_set->semapore_fork == SEM_FAILED)
-		return (1);
+		return (2);
 	philo_set->semapore_print = sem_open("philo_bonus_print", O_CREAT, 777, 1);
 	if (philo_set->semapore_print == SEM_FAILED)
-		return (1);
+		return (3);
 	philo_set->semapore_start = sem_open("philo_bonus_start", O_CREAT, 777, 1);
 	if (philo_set->semapore_start == SEM_FAILED)
-		return (1);
+		return (4);
 	philo_set->semapore_tv = sem_open("philo_bonus_tv", O_CREAT, 777, 1);
 	if (philo_set->semapore_tv == SEM_FAILED)
-		return (1);
+		return (5);
 	sem_wait(philo_set->semapore_start);
 	gettimeofday(&philo_set->start_tv, NULL);
 	philo_set->eat_tv = philo_set->start_tv;
-	philosophers_fork_start(philo_set);
+	if (philosophers_fork_start(philo_set, -1) == 1)
+		return (5);
 	return (0);
 }
 
 int	main(int argc, char **argv)
 {
 	t_philo_set	*philo_set;
+	int			i;
 
 	philo_set = malloc(sizeof(t_philo_set));
 	if (philo_set == NULL)
-		return (1);
+		exit (1);
 	if (philo_init(argc, argv, philo_set))
 	{
-		free(philo_set);
-		return (1);
+		free_all(&philo_set, argc, 1);
+		exit (1);
 	}
 	if (setting_process(philo_set) != 0)
 	{
-		free_all(&philo_set, argc);
-		return (1);
+		free_all(&philo_set, argc, 2);
+		exit (1);
 	}
-	free_all(&philo_set, argc);
+	sem_post(philo_set->semapore_start);
+	i = -1;
+	waitpid(-1, 0, 0);
+	sem_post(philo_set->semapore_print);
+	while (++i < philo_set->num)
+		kill(philo_set->pid[i], SIGKILL);
+	while (waitpid(-1, 0, 0) != -1)
+		;
+	free_all(&philo_set, argc, 2);
 	return (0);
 }

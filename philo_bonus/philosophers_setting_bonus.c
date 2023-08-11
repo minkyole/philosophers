@@ -57,7 +57,8 @@ int	philo_init(int argc, char **argv, t_philo_set *philo_set)
 	if (argc == 6)
 	{
 		sem_unlink("philo_bonus_full");
-		philo_set->semapore_full = sem_open("philo_bonus_full", O_CREAT, 777, philo_set->num);
+		philo_set->semapore_full = sem_open("philo_bonus_full", \
+		O_CREAT, 777, philo_set->num);
 		if (philo_set->semapore_full == SEM_FAILED)
 		{
 			free (philo_set->pid);

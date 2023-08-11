@@ -36,6 +36,7 @@ typedef struct s_philo_set{
 	struct timeval	start_tv;
 	long long		id;
 	pthread_mutex_t	*mutex;
+	int				*fork;
 	int				*full_eat_check;
 	int				*end;
 	int				*start;
@@ -51,7 +52,7 @@ int			eat(t_philo_set *philo_set, long long eat_num, \
 long long left, long long right);
 int			check_all_philosophers_full_eat(t_philo_set *philo_set);
 int			only_one_philo_eating(t_philo_set *philo_set, \
-long long left, long long right);
+long long left);
 int			check_simulation_end(t_philo_set *philo_set, \
 long long left, long long right);
 int			print_eating(t_philo_set *philo_set, long long left, \
@@ -65,4 +66,7 @@ int			print_fork(t_philo_set *philo_set);
 int			free_philo_set(t_philo_set *philo_set, int flag);
 void		free_all(t_philo_set **philo_set, pthread_t **philosophers, \
 int flag);
+int			fork_pick(t_philo_set *philo_set, long long fork);
+int			fork_unpick(t_philo_set *philo_set, long long fork);
+int			fork_take(t_philo_set *philo_set, long long left, long long right);
 #endif

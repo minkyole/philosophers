@@ -17,11 +17,14 @@ int	free_philo_set(t_philo_set *philo_set, int flag)
 	free(philo_set->mutex);
 	if (flag == 1)
 		return (1);
-	free(philo_set->full_eat_check);
+	free(philo_set->fork);
 	if (flag == 2)
 		return (1);
-	free(philo_set->eat_tv);
+	free(philo_set->full_eat_check);
 	if (flag == 3)
+		return (1);
+	free(philo_set->eat_tv);
+	if (flag == 4)
 		return (1);
 	free(philo_set->end);
 	return (1);
@@ -33,18 +36,21 @@ int	philo_malloc(t_philo_set *philo_set)
 	(philo_set->num + 5)));
 	if (philo_set->mutex == NULL)
 		return (1);
+	philo_set->fork = malloc(sizeof(int) * philo_set->num);
+	if (philo_set->fork == NULL)
+		return (free_philo_set(philo_set, 1));
 	philo_set->full_eat_check = malloc(sizeof(int) * philo_set->num);
 	if (philo_set->full_eat_check == NULL)
-		return (free_philo_set(philo_set, 1));
+		return (free_philo_set(philo_set, 2));
 	philo_set->eat_tv = malloc(sizeof(struct timeval) * philo_set->num);
 	if (philo_set->eat_tv == NULL)
-		return (free_philo_set(philo_set, 2));
+		return (free_philo_set(philo_set, 3));
 	philo_set->end = malloc(sizeof(int));
 	if (philo_set->end == NULL)
-		return (free_philo_set(philo_set, 3));
+		return (free_philo_set(philo_set, 4));
 	philo_set->start = malloc(sizeof(int));
 	if (philo_set->start == NULL)
-		return (free_philo_set(philo_set, 4));
+		return (free_philo_set(philo_set, 5));
 	return (0);
 }
 
@@ -95,7 +101,11 @@ int	philo_init(int argc, char **argv, t_philo_set *philo_set)
 	{
 		if (pthread_mutex_init(&philo_set->mutex[i], NULL) != 0)
 			return (1);
-		philo_set->full_eat_check[i] = 0;
+		if (i < philo_set->num)
+		{
+			philo_set->fork[i] = 0;
+			philo_set->full_eat_check[i] = 0;
+		}
 	}
 	return (0);
 }

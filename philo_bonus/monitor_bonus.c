@@ -12,20 +12,18 @@
 
 #include "philosophers_bonus.h"
 
-void    monitor_routine(t_philo_set *philo_set)
+void	monitor_routine(t_philo_set *philo_set)
 {
-    int i;
+	int	i;
 
-    i = -1;
-    sem_wait(philo_set->semapore_start);
-    sem_post(philo_set->semapore_start);
-    usleep(1000);
-    printf ("monitor start\n");
-    while (++i < philo_set->num)
-        sem_wait(philo_set->semapore_full);
-    i = -1;
-    sem_wait(philo_set->semapore_print);
-    printf ("full_eat\n");
-    while (++i < philo_set->num)
-        sem_post(philo_set->semapore_full);
+	i = -1;
+	sem_wait(philo_set->semapore_start);
+	sem_post(philo_set->semapore_start);
+	usleep(1000);
+	while (++i < philo_set->num)
+		sem_wait(philo_set->semapore_full);
+	i = -1;
+	sem_wait(philo_set->semapore_print);
+	while (++i < philo_set->num)
+		sem_post(philo_set->semapore_full);
 }

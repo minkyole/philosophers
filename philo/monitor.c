@@ -50,9 +50,6 @@ int	check_all_philosophers_full_eat(t_philo_set *philo_set)
 		}
 	}
 	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + FULL_MUTEX]);
-	pthread_mutex_lock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
-	printf("full_eat check\n");
-	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + PRINTF_MUTEX]);
 	return (1);
 }
 

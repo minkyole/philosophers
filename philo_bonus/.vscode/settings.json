@@ -2,6 +2,9 @@
     "files.associations": {
         "philosophers.h": "c",
         "philosophers_bonus.h": "c",
-        "stdio.h": "c"
+        "stdio.h": "c",
+        "semaphore.h": "c",
+        "fcntl.h": "c",
+        "time.h": "c"
     }
 }

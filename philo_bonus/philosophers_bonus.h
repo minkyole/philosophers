@@ -12,14 +12,11 @@
 
 #ifndef PHILOSOPHERS_BONUS_H
 # define PHILOSOPHERS_BONUS_H
-# include <pthread.h>
 # include <stdio.h>
 # include <unistd.h>
-# include <string.h>
 # include <stdlib.h>
 # include <sys/time.h>
 # include <semaphore.h>
-# include <fcntl.h>
 # include <signal.h>
 
 typedef struct s_philo_set{
@@ -40,20 +37,21 @@ typedef struct s_philo_set{
 	pid_t			*pid;
 }	t_philo_set;
 
-int	philosophers_fork_start(t_philo_set *philo_set);
-int	setting_process(t_philo_set *philo_set);
-int	eat(t_philo_set *philo_set, long long eat_num);
-void	only_one_philo_eating(t_philo_set *philo_set);
-void	philo_usleep(t_philo_set *philo_set, long long usleep_time, \
-struct timeval start_time);
-long long	ms_calc2(struct timeval start_time, struct timeval current_time);
-int			print_fork(t_philo_set *philo_set);
-int	philo_atoi(char **argv, t_philo_set *philo_set, int argc);
-int	philo_init(int argc, char **argv, t_philo_set *philo_set);
-long long	ft_atoi(char *str);
-long long	ms_calc(t_philo_set *philo_set, int flag);
-void	free_all(t_philo_set **philo_set, int argc);
-void	*start_routine(t_philo_set *philo_set);
-void    monitor_routine(t_philo_set *philo_set);
-
+int				philosophers_fork_start(t_philo_set *philo_set, int i);
+int				setting_process(t_philo_set *philo_set);
+int				eat(t_philo_set *philo_set, long long eat_num);
+void			only_one_philo_eating(t_philo_set *philo_set);
+void			philo_usleep(t_philo_set *philo_set, \
+long long usleep_time, struct timeval start_time);
+long long		ms_calc2(struct timeval start_time, \
+struct timeval current_time);
+int				print_fork(t_philo_set *philo_set);
+int				philo_atoi(char **argv, t_philo_set *philo_set, int argc);
+int				philo_init(int argc, char **argv, t_philo_set *philo_set);
+long long		ft_atoi(char *str);
+long long		ms_calc(t_philo_set *philo_set, int flag);
+void			free_all(t_philo_set **philo_set, int argc, int flag);
+void			*start_routine(t_philo_set *philo_set);
+void			monitor_routine(t_philo_set *philo_set);
+int				fork_error_exit(t_philo_set *philo_set, int i);
 #endif

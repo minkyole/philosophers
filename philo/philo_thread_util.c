@@ -12,18 +12,17 @@
 
 #include "philosophers.h"
 
-int	only_one_philo_eating(t_philo_set *philo_set, \
-long long left, long long right)
+int	only_one_philo_eating(t_philo_set *philo_set, long long left)
 {
+	while (fork_pick(philo_set, left))
+		;
 	while (1)
 	{
 		pthread_mutex_lock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 		if (*philo_set->end)
 		{
-			if (philo_set->id % 2 == 1)
-				pthread_mutex_unlock(&philo_set->mutex[left]);
-			else
-				pthread_mutex_unlock(&philo_set->mutex[right]);
+			while (fork_unpick(philo_set, left))
+				;
 			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + \
 			END_MUTEX]);
 			return (1);
