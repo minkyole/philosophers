@@ -17,12 +17,14 @@ int	is_thinking(t_philo_set *philo_set)
 	sem_wait(philo_set->semapore_tv);
 	gettimeofday(&philo_set->current_tv, NULL);
 	sem_post(philo_set->semapore_tv);
-	sem_wait(philo_set->semapore_print);
-	if (ms_calc(philo_set, 0) >= philo_set->time_to_die)
+	sem_wait(philo_set->eattv_sem[philo_set->id - 1]);
+	if (*philo_set->end == 1)
 	{
-		printf("%lld %lld die\n", ms_calc(philo_set, -1), philo_set->id);
+		sem_post(philo_set->eattv_sem[philo_set->id - 1]);
 		return (1);
 	}
+	sem_post(philo_set->eattv_sem[philo_set->id - 1]);
+	sem_wait(philo_set->semapore_print);
 	printf("%lld %lld is thinking\n", ms_calc(philo_set, -1), philo_set->id);
 	sem_post(philo_set->semapore_print);
 	usleep(100);
@@ -63,12 +65,14 @@ int	is_sleeping(t_philo_set *philo_set)
 	sem_wait(philo_set->semapore_tv);
 	gettimeofday(&philo_set->current_tv, NULL);
 	sem_post(philo_set->semapore_tv);
-	sem_wait(philo_set->semapore_print);
-	if (ms_calc(philo_set, 0) >= philo_set->time_to_die)
+	sem_wait(philo_set->eattv_sem[philo_set->id - 1]);
+	if (*philo_set->end == 1)
 	{
-		printf("%lld %lld die\n", ms_calc(philo_set, -1), philo_set->id);
+		sem_post(philo_set->eattv_sem[philo_set->id - 1]);
 		return (1);
 	}
+	sem_post(philo_set->eattv_sem[philo_set->id - 1]);
+	sem_wait(philo_set->semapore_print);
 	printf("%lld %lld is sleeping\n", ms_calc(philo_set, -1), philo_set->id);
 	sem_post(philo_set->semapore_print);
 	philo_usleep(philo_set, philo_set->time_to_sleep, philo_set->current_tv);

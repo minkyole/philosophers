@@ -27,3 +27,29 @@ void	monitor_routine(t_philo_set *philo_set)
 	while (++i < philo_set->num)
 		sem_post(philo_set->semapore_full);
 }
+
+void	*thread_monitor(void *arg)
+{
+	long long	i;
+	t_philo_set	*philo_set;
+
+	i = -1;
+	philo_set = (t_philo_set *) arg;
+	while (1)
+	{
+		sem_wait(philo_set->semapore_tv);
+		gettimeofday(&philo_set->current_tv, NULL);
+		sem_post(philo_set->semapore_tv);
+		if (ms_calc(philo_set, 1) >= philo_set->time_to_die)
+		{
+			sem_wait(philo_set->semapore_print);
+			sem_wait(philo_set->eattv_sem[philo_set->id - 1]);
+			printf("%lld %lld died\n", ms_calc(philo_set, -1), philo_set->id);
+			*philo_set->end = 1;
+			sem_post(philo_set->eattv_sem[philo_set->id - 1]);
+			return (NULL);
+		}
+		usleep(500);
+	}
+	return (NULL);
+}

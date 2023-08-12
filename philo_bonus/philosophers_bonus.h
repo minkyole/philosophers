@@ -18,6 +18,8 @@
 # include <sys/time.h>
 # include <semaphore.h>
 # include <signal.h>
+# include <pthread.h>
+# include <string.h>
 
 typedef struct s_philo_set{
 	long long		num;
@@ -26,9 +28,14 @@ typedef struct s_philo_set{
 	long long		time_to_sleep;
 	long long		full_eat_philo;
 	struct timeval	current_tv;
-	struct timeval	eat_tv;
+	struct timeval	*eat_tv;
 	struct timeval	start_tv;
 	long long		id;
+	int				*end;
+	char			**eattv_sem_name;
+	char			**end_sem_name;
+	sem_t			**eattv_sem;
+	sem_t			**end_sem;
 	sem_t			*semapore_fork;
 	sem_t			*semapore_print;
 	sem_t			*semapore_start;
@@ -54,4 +61,7 @@ void			free_all(t_philo_set **philo_set, int argc, int flag);
 void			*start_routine(t_philo_set *philo_set);
 void			monitor_routine(t_philo_set *philo_set);
 int				fork_error_exit(t_philo_set *philo_set, int i);
+void			*thread_monitor(void *arg);
+int				thread_semapore_init2(t_philo_set *philo_set);
+int				thread_semapore_init(t_philo_set *philo_set);
 #endif

@@ -46,6 +46,7 @@ long long	ms_calc(t_philo_set *philo_set, int flag)
 	long long	start_time;
 	long long	current_time;
 
+	sem_wait(philo_set->end_sem[philo_set->id - 1]);
 	if (flag == -1)
 	{
 		start_time = philo_set->start_tv.tv_sec * 1000000 + \
@@ -55,11 +56,12 @@ long long	ms_calc(t_philo_set *philo_set, int flag)
 	}
 	else
 	{
-		start_time = philo_set->eat_tv.tv_sec * 1000000 + \
-		philo_set->eat_tv.tv_usec;
+		start_time = philo_set->eat_tv->tv_sec * 1000000 + \
+		philo_set->eat_tv->tv_usec;
 		current_time = philo_set->current_tv.tv_sec * 1000000 + \
 		philo_set->current_tv.tv_usec;
 	}
+	sem_post(philo_set->end_sem[philo_set->id - 1]);
 	return ((current_time - start_time) / 1000);
 }
 
@@ -85,6 +87,22 @@ void	free_all2(t_philo_set **philo_set, int flag)
 
 void	free_all(t_philo_set **philo_set, int argc, int flag)
 {
+	int	i;
+
+	i = -1;
+	while (++i < (*philo_set)->num)
+	{
+		sem_close((*philo_set)->eattv_sem[i]);
+		sem_close((*philo_set)->end_sem[i]);
+		sem_unlink((*philo_set)->eattv_sem_name[i]);
+		sem_unlink((*philo_set)->end_sem_name[i]);
+		free((*philo_set)->eattv_sem_name[i]);
+		free((*philo_set)->end_sem_name[i]);
+	}
+	free((*philo_set)->eattv_sem_name);
+	free((*philo_set)->end_sem_name);
+	free((*philo_set)->eattv_sem);
+	free((*philo_set)->end_sem);
 	if (argc == 6)
 	{
 		sem_close((*philo_set)->semapore_full);
