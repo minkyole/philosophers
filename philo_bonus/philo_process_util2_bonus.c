@@ -20,7 +20,7 @@ int	print_fork(t_philo_set *philo_set)
 	sem_wait(philo_set->semapore_print);
 	if (ms_calc(philo_set, 0) >= philo_set->time_to_die)
 	{
-		printf("%lld %lld die eat\n", ms_calc(philo_set, -1), philo_set->id);
+		printf("%lld %lld die\n", ms_calc(philo_set, -1), philo_set->id);
 		return (1);
 	}
 	printf("%lld %lld has taken a fork\n", \

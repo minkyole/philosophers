@@ -91,22 +91,12 @@ void	*start_routine(t_philo_set *philo_set)
 	{
 		++eat_num;
 		if (is_eating(philo_set, eat_num) == 1)
-		{
-			printf("eat\n");
 			break ;
-		}
 		if (is_sleeping(philo_set) == 1)
-		{
-			printf("sleep\n");
 			break ;
-		}
 		if (is_thinking(philo_set) == 1)
-		{
-			printf("think\n");
 			break ;
-		}
 	}
-	printf("test\n");
 	free (philo_set);
 	return (NULL);
 }

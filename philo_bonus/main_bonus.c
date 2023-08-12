@@ -78,10 +78,27 @@ int	setting_process(t_philo_set *philo_set)
 	return (0);
 }
 
+void	kill_and_wait(t_philo_set *philo_set)
+{
+	int	i;
+
+	i = -1;
+	while (++i < philo_set->num)
+	{
+		kill(philo_set->pid[i], SIGKILL);
+		waitpid(philo_set->pid[i], 0, 0);
+	}
+	if (philo_set->full_eat_philo != -1)
+	{
+		kill(philo_set->pid[i], SIGKILL);
+		waitpid(philo_set->pid[i], 0, 0);
+	}
+	sem_post(philo_set->semapore_print);
+}
+
 int	main(int argc, char **argv)
 {
 	t_philo_set	*philo_set;
-	int			i;
 
 	philo_set = malloc(sizeof(t_philo_set));
 	if (philo_set == NULL)
@@ -97,13 +114,8 @@ int	main(int argc, char **argv)
 		exit (1);
 	}
 	sem_post(philo_set->semapore_start);
-	i = -1;
 	waitpid(-1, 0, 0);
-	sem_post(philo_set->semapore_print);
-	while (++i < philo_set->num)
-		kill(philo_set->pid[i], SIGKILL);
-	while (waitpid(-1, 0, 0) != -1)
-		;
+	kill_and_wait(philo_set);
 	free_all(&philo_set, argc, 2);
 	return (0);
 }
