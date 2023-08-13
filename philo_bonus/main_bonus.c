@@ -12,52 +12,6 @@
 
 #include "philosophers_bonus.h"
 
-int	fork_error_exit(t_philo_set *philo_set, int i)
-{
-	int	j;
-
-	j = -1;
-	while (++j < i)
-		kill(philo_set->pid[i], SIGKILL);
-	printf("fork_error\n");
-	return (1);
-}
-
-int	philosophers_fork_start(t_philo_set *philo_set, int i)
-{
-	t_philo_set *cpy_set;
-	pthread_t	monitor;
-
-	while (++i < philo_set->num)
-	{
-		philo_set->id = i + 1;
-		philo_set->pid[i] = fork ();
-		if (philo_set->pid[i] == -1)
-			return (fork_error_exit(philo_set, i));
-		if (philo_set->pid[i] == 0)
-		{
-			cpy_set = malloc (sizeof(t_philo_set));
-			memcpy(cpy_set, philo_set, sizeof(t_philo_set));
-			pthread_create(&monitor, NULL, thread_monitor, cpy_set);
-			pthread_detach(monitor);
-			start_routine(philo_set);
-			exit (0);
-		}
-	}
-	if (philo_set->full_eat_philo != -1)
-	{
-		philo_set->pid[i] = fork ();
-		if (philo_set->pid[i] == -1)
-			return (fork_error_exit(philo_set, i));
-		if (philo_set->pid[i] == 0)
-		{
-			monitor_routine(philo_set);
-			exit (0);
-		}
-	}
-	return (0);
-}
-
 int	setting_process(t_philo_set *philo_set)
 {
 	sem_unlink("philo_bonus_fork");
@@ -81,7 +35,7 @@ int	setting_process(t_philo_set *philo_set)
 	gettimeofday(&philo_set->start_tv, NULL);
 	*philo_set->eat_tv = philo_set->start_tv;
 	if (philosophers_fork_start(philo_set, -1) == 1)
-		return (5);
+		return (6);
 	return (0);
 }
 
@@ -116,9 +70,6 @@ int	main(int argc, char **argv)
 		free_all(&philo_set, argc, 1);
 		exit (1);
 	}
-	philo_set->eat_tv = malloc (sizeof(struct timeval));
-	philo_set->end = malloc(sizeof(int));
-	*philo_set->end = 0;
 	thread_semapore_init(philo_set);
 	thread_semapore_init2(philo_set);
 	return_value = setting_process(philo_set);

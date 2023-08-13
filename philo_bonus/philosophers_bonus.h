@@ -64,4 +64,7 @@ int				fork_error_exit(t_philo_set *philo_set, int i);
 void			*thread_monitor(void *arg);
 int				thread_semapore_init2(t_philo_set *philo_set);
 int				thread_semapore_init(t_philo_set *philo_set);
+char			*ft_itoa(int n);
+char			*ft_strjoin(char const *s1, char const *s2);
+int				philosophers_fork_start(t_philo_set *philo_set, int i);
 #endif

@@ -39,6 +39,56 @@ int	philo_atoi(char **argv, t_philo_set *philo_set, int argc)
 	return (0);
 }
 
+int	philo_malloc_error(t_philo_set *philo_set, int flag)
+{
+	free(philo_set->pid);
+	if (flag == 1)
+		return (1);
+	free(philo_set->eattv_sem_name);
+	if (flag == 2)
+		return (1);
+	free(philo_set->eattv_sem);
+	if (flag == 3)
+		return (1);
+	free(philo_set->end_sem_name);
+	if (flag == 4)
+		return (1);
+	free(philo_set->end_sem);
+	if (flag == 5)
+		return (1);
+	free(philo_set->eat_tv);
+	if (flag == 6)
+		return (1);
+	free(philo_set->end);
+	return (1);
+}
+
+int	philo_malloc(t_philo_set *philo_set)
+{
+	philo_set->pid = malloc(sizeof(pid_t) * philo_set->num);
+	if (philo_set->pid == NULL)
+		return (1);
+	philo_set->eattv_sem_name = malloc (sizeof(char *) * philo_set->num);
+	if (philo_set->eattv_sem_name == NULL)
+		return (philo_malloc_error(philo_set, 1));
+	philo_set->eattv_sem = malloc(sizeof(sem_t *) * philo_set->num);
+	if (philo_set->eattv_sem == NULL)
+		return (philo_malloc_error(philo_set, 2));
+	philo_set->end_sem_name = malloc (sizeof(char *) * philo_set->num);
+	if (philo_set->end_sem_name == NULL)
+		return (philo_malloc_error(philo_set, 3));
+	philo_set->end_sem = malloc(sizeof(sem_t *) * philo_set->num);
+	if (philo_set->end_sem == NULL)
+		return (philo_malloc_error(philo_set, 4));
+	philo_set->eat_tv = malloc (sizeof(struct timeval));
+	if (philo_set->eat_tv == NULL)
+		return (philo_malloc_error(philo_set, 5));
+	philo_set->end = malloc(sizeof(int));
+	if (philo_set->end == NULL)
+		return (philo_malloc_error(philo_set, 6));
+	return (0);
+}
+
 int	philo_init(int argc, char **argv, t_philo_set *philo_set)
 {
 	int	i;
@@ -51,19 +101,16 @@ int	philo_init(int argc, char **argv, t_philo_set *philo_set)
 	}
 	if (philo_atoi(argv, philo_set, argc) == 1)
 		return (1);
-	philo_set->pid = malloc(sizeof(pid_t) * philo_set->num);
-	if (philo_set->pid == NULL)
+	if (philo_malloc(philo_set) == 1)
 		return (1);
+	*philo_set->end = 0;
 	if (argc == 6)
 	{
 		sem_unlink("philo_bonus_full");
 		philo_set->semapore_full = sem_open("philo_bonus_full", \
 		O_CREAT, 777, philo_set->num);
 		if (philo_set->semapore_full == SEM_FAILED)
-		{
-			free (philo_set->pid);
-			return (1);
-		}
+			return (philo_malloc_error(philo_set, 7));
 	}
 	return (0);
 }

@@ -51,5 +51,6 @@ void	*thread_monitor(void *arg)
 		}
 		usleep(500);
 	}
+	free (arg);
 	return (NULL);
 }
