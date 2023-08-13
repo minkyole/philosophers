@@ -46,12 +46,12 @@ void	kill_and_wait(t_philo_set *philo_set)
 	i = -1;
 	while (++i < philo_set->num)
 	{
-		kill(philo_set->pid[i], SIGKILL);
+		kill(philo_set->pid[i], SIGTERM);
 		waitpid(philo_set->pid[i], 0, 0);
 	}
 	if (philo_set->full_eat_philo != -1)
 	{
-		kill(philo_set->pid[i], SIGKILL);
+		kill(philo_set->pid[i], SIGTERM);
 		waitpid(philo_set->pid[i], 0, 0);
 	}
 	sem_post(philo_set->semapore_print);
@@ -66,12 +66,8 @@ int	main(int argc, char **argv)
 	if (philo_set == NULL)
 		exit (1);
 	if (philo_init(argc, argv, philo_set))
-	{
-		free_all(&philo_set, argc, 1);
 		exit (1);
-	}
 	thread_semapore_init(philo_set);
-	thread_semapore_init2(philo_set);
 	return_value = setting_process(philo_set);
 	if (return_value != 0)
 	{

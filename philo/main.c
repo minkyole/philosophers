@@ -6,7 +6,7 @@
 /*   By: minkyole <minkyole@student.42seoul.>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2023/07/29 09:37:41 by minkyole          #+#    #+#             */
-/*   Updated: 2023/08/11 20:32:12 by minkyole         ###   ########.fr       */
+/*   Updated: 2023/08/13 17:17:57 by minkyole         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,9 @@ int	philosophers_thread_start(t_philo_set *philo_set, pthread_t *philosophers)
 		if (pthread_create(&philosophers[i], NULL, start_routine, philo_cpy))
 			return (i);
 	}
+	pthread_mutex_lock(&philo_set->mutex[philo_set->num + START_MUTEX]);
 	*philo_set->start = 1;
+	pthread_mutex_unlock(&philo_set->mutex[philo_set->num + START_MUTEX]);
 	return (i);
 }
 
@@ -67,7 +69,7 @@ int	setting_thread(t_philo_set *philo_set, pthread_t *philosophers)
 		if (pthread_join(philosophers[i], NULL) != 0)
 			return (1);
 	i = -1;
-	while (++i < philo_set->num + 5)
+	while (++i < philo_set->num + 6)
 		if (pthread_mutex_destroy(&philo_set->mutex[i]) != 0)
 			return (1);
 	return (0);

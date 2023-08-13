@@ -18,7 +18,7 @@ int	fork_error_exit(t_philo_set *philo_set, int i)
 
 	j = -1;
 	while (++j < i)
-		kill(philo_set->pid[i], SIGKILL);
+		kill(philo_set->pid[i], SIGTERM);
 	printf("start_error\n");
 	return (1);
 }

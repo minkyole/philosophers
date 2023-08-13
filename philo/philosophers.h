@@ -24,6 +24,7 @@
 # define END_MUTEX 2
 # define PRINTF_MUTEX 3
 # define TV_MUTEX 4
+# define START_MUTEX 5
 
 typedef struct s_philo_set{
 	long long		num;

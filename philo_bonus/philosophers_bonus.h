@@ -31,11 +31,8 @@ typedef struct s_philo_set{
 	struct timeval	*eat_tv;
 	struct timeval	start_tv;
 	long long		id;
-	int				*end;
 	char			**eattv_sem_name;
-	char			**end_sem_name;
 	sem_t			**eattv_sem;
-	sem_t			**end_sem;
 	sem_t			*semapore_fork;
 	sem_t			*semapore_print;
 	sem_t			*semapore_start;

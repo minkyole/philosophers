@@ -6,7 +6,7 @@
 /*   By: minkyole <minkyole@student.42seoul.>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2023/07/29 21:21:08 by minkyole          #+#    #+#             */
-/*   Updated: 2023/07/29 21:21:10 by minkyole         ###   ########.fr       */
+/*   Updated: 2023/08/13 20:31:00 by minkyole         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,8 +67,16 @@ long long	ms_calc(t_philo_set *philo_set, int flag)
 
 int	check_start_philo(t_philo_set *philo_set)
 {
-	while (*philo_set->start == 0)
+	while (1)
 	{
+		pthread_mutex_lock(&philo_set->mutex[philo_set->num + START_MUTEX]);
+		if (*philo_set->start == 1)
+		{
+			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + \
+					START_MUTEX]);
+			break ;
+		}
+		pthread_mutex_unlock(&philo_set->mutex[philo_set->num + START_MUTEX]);
 		pthread_mutex_lock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 		if (*philo_set->end == 1)
 		{
@@ -114,6 +122,7 @@ void	free_all(t_philo_set **philo_set, pthread_t **philosophers, int flag)
 	free((*philo_set)->eat_tv);
 	free((*philo_set)->end);
 	free((*philo_set)->start);
+	free((*philo_set)->fork);
 	free(*philo_set);
 	free(*philosophers);
 }

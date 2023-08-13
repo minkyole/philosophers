@@ -14,15 +14,15 @@
 
 int	only_one_philo_eating(t_philo_set *philo_set, long long left)
 {
-	while (fork_pick(philo_set, left))
-		;
+	fork_pick(philo_set, left);
+	if (print_fork(philo_set) == 1)
+		return (1);
 	while (1)
 	{
 		pthread_mutex_lock(&philo_set->mutex[philo_set->num + END_MUTEX]);
 		if (*philo_set->end)
 		{
-			while (fork_unpick(philo_set, left))
-				;
+			fork_unpick(philo_set, left);
 			pthread_mutex_unlock(&philo_set->mutex[philo_set->num + \
 			END_MUTEX]);
 			return (1);

@@ -43,11 +43,8 @@ void	*thread_monitor(void *arg)
 		if (ms_calc(philo_set, 1) >= philo_set->time_to_die)
 		{
 			sem_wait(philo_set->semapore_print);
-			sem_wait(philo_set->eattv_sem[philo_set->id - 1]);
 			printf("%lld %lld died\n", ms_calc(philo_set, -1), philo_set->id);
-			*philo_set->end = 1;
-			sem_post(philo_set->eattv_sem[philo_set->id - 1]);
-			return (NULL);
+			exit(0);
 		}
 		usleep(500);
 	}
