@@ -24,6 +24,7 @@
 ## 🔁 철학자의 상태
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}} }%%
 stateDiagram-v2
     [*] --> Thinking
     Thinking --> TakingForks: 포크 2개 집기
